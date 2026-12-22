@@ -41,7 +41,7 @@
   };
 
   # Allow unfree packages
-  # nixpkgs.config.allowUnfree = true;
+  nixpkgs.config.allowUnfree = true;
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
@@ -54,10 +54,10 @@
       aha
       clinfo
       git
-      glxinfo
+      mesa-demos
       htop
       iotop
-      neofetch
+      fastfetch
       nmap
       pciutils
       unzip
@@ -67,7 +67,7 @@
       dmidecode
       tpm2-tools
 
-      kate # Terminal
+      kdePackages.kate # Terminal
       
       # Apps
       firefox
