@@ -2,10 +2,10 @@
   description = "Nixos config flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -28,13 +28,6 @@
           specialArgs = {inherit inputs;};
           modules = [
             ./hosts/enlinksThinkpad/configuration.nix
-            inputs.home-manager.nixosModules.default
-          ];
-        };
-        workPc = nixpkgs.lib.nixosSystem {
-          specialArgs = {inherit inputs;};
-          modules = [
-            ./hosts/workPc/configuration.nix
             inputs.home-manager.nixosModules.default
           ];
         };

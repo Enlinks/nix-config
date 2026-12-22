@@ -25,16 +25,6 @@
     #kernelParams = [ "radeon.si_support=0" "amdgpu.si_support=1" "radeon.cik_support=0" "amdgpu.cik_support=1" "amdgpu.dc=1" ];
   };
 
-  environment.systemPackages = [
-    (pkgs.firefox.overrideAttrs (old: {
-      buildCommand =
-        old.buildCommand
-        + ''
-          substituteInPlace $out/bin/firefox --replace "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
-        '';
-    }))
-  ];
-
   networking = {
     hostName = "Enlinks-Ideapad"; # Define your hostname.
     #enableIPv6 = false; # Not sure if needed https://github.com/NixOS/nixpkgs/issues/87802
@@ -47,7 +37,7 @@
   };
 
   # Allow unfree packages
-  #nixpkgs.config.allowUnfree = true;
+  nixpkgs.config.allowUnfree = true;
 
   #services.xserver.videoDrivers = [ "modesetting" ];
 
@@ -62,10 +52,10 @@
       aha
       clinfo
       git
-      glxinfo
+      mesa-demos
       htop
       iotop
-      neofetch
+      fastfetch
       nmap
       pciutils
       unzip
@@ -74,10 +64,16 @@
       zip
       dmidecode
 
-      kate # Terminal
+      kdePackages.kate # Terminal
       
       # Apps
-      firefox
+      (pkgs.firefox.overrideAttrs (old: {
+        buildCommand =
+          old.buildCommand
+          + ''
+            substituteInPlace $out/bin/firefox --replace "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
+          '';
+      }))
       signal-desktop
     ];
   };
