@@ -25,14 +25,6 @@
     };
   };
 
-  security = {
-    tpm2 = {
-      enable = true; # Enable tpm2, untested if it works on this PC
-      pkcs11.enable = true;
-      tctiEnvironment.enable = true;
-    };
-  };
-
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
@@ -65,7 +57,6 @@
       wget
       zip
       dmidecode
-      tpm2-tools
 
       kdePackages.kate # Terminal
       

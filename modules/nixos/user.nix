@@ -15,7 +15,7 @@ in
   config = lib.mkIf cfg.enable {
     users.users.${cfg.userName} = {
       isNormalUser = true;
-      extraGroups = [ "wheel" "networkmanager" "audio" "video" "tss" ];
+      extraGroups = [ "wheel" "networkmanager" "audio" "video" ];
     };
   };
 }
