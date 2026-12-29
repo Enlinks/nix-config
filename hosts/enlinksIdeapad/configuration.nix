@@ -15,6 +15,8 @@
     ];
 
   boot = {
+    # Keep the 6.6 LTS series that last booted this machine. NixOS 26.11 defaults to 6.18.
+    kernelPackages = pkgs.linuxPackages_6_6;
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
     #kernelPackages = pkgs.linuxPackages_6_1;
     #kernelParams = [ "iommu=pt" "iommu=soft" ];
