@@ -5,7 +5,6 @@
       systemd-boot.enable = true;
       efi.canTouchEfiVariables = true;
     };
-    kernelParams = [ "ipv6.disable=1" ];
     # Skip the initrd wait for /dev/tpmrm0 when firmware reports a TPM the kernel cannot use.
     initrd.systemd.tpm2.enable = false;
   };
