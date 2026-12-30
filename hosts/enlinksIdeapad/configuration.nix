@@ -4,6 +4,12 @@
 
 { config, lib, pkgs, inputs, ... }:
 
+let
+  pkgsUserspace = import inputs.nixpkgs-userspace {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfree = true;
+  };
+in
 {
   imports =
     [ # Include the results of the hardware scan.
@@ -49,7 +55,7 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment = {
-    systemPackages = with pkgs; [
+    systemPackages = with pkgsUserspace; [
       vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
       neovim
 
@@ -72,11 +78,11 @@
       kdePackages.kate # Terminal
       
       # Apps
-      (pkgs.firefox.overrideAttrs (old: {
+      (pkgsUserspace.firefox.overrideAttrs (old: {
         buildCommand =
           old.buildCommand
           + ''
-            substituteInPlace $out/bin/firefox --replace "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
+            substituteInPlace $out/bin/firefox --replace-fail "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
           '';
       }))
       signal-desktop
