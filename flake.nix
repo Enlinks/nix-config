@@ -2,11 +2,11 @@
   description = "Nixos config flake";
 
   inputs = {
-    # Generation 90: NixOS 24.11, Linux 6.6.45, systemd 256.4, glibc 2.39.
-    nixpkgs.url = "github:nixos/nixpkgs/c3aa7b8938b17aebd2deecf7be0636000d62a2b9";
+    # July 2024 lock used by Ideapad generations 106/107: NixOS 24.11, Linux 6.6.36, systemd 255.6, glibc 2.39.
+    nixpkgs.url = "github:nixos/nixpkgs/9f4128e00b0ae8ec65918efeba59db998750ead6";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-24.11";
+      url = "github:nix-community/home-manager/6b7ce96f34b324e4e104abc30d06955d216bac71";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
