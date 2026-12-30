@@ -4,6 +4,14 @@
 
 { config, lib, pkgs, inputs, ... }:
 
+let
+  # Same 24.11 nixpkgs revision as the Linux 6.6.45 pin.
+  # microcodeAmd there is amd-ucode 20240811, the generation 90 blob.
+  pkgsMicrocode = import inputs.nixpkgs-kernel {
+    system = pkgs.stdenv.hostPlatform.system;
+    config.allowUnfree = true;
+  };
+in
 {
   imports =
     [ # Include the results of the hardware scan.
@@ -22,7 +30,7 @@
     loader.systemd-boot.graceful = true;
     # Linux 6.6.45 from the second nixpkgs pin. The rest of the system stays on nixos-25.11.
     kernelPackages = (import inputs.nixpkgs-kernel { system = pkgs.stdenv.hostPlatform.system; }).linuxPackages_6_6;
-    kernelParams = [ "loglevel=7" "systemd.show_status=true" ];
+    kernelParams = [ "ipv6.disable=1" "loglevel=7" "systemd.show_status=true" ];
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
     #kernelPackages = pkgs.linuxPackages_6_1;
     #kernelParams = [ "iommu=pt" "iommu=soft" ];
@@ -48,6 +56,8 @@
   nixpkgs.config.allowUnfree = true;
 
   hardware.enableRedistributableFirmware = true;
+  # Prepend the 2024 AMD microcode image. The 25.11 system packages stay in place.
+  hardware.cpu.amd.microcodePackage = pkgsMicrocode.microcodeAmd;
 
   #services.xserver.videoDrivers = [ "modesetting" ];
 
