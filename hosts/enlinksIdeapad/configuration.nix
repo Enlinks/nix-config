@@ -15,12 +15,9 @@
     ];
 
   boot = {
-    # The ESP still has a newer systemd-boot. graceful lets bootctl leave that
-    # loader in place and continue writing generation entries.
-    loader.systemd-boot.graceful = true;
-    # Generation 90 default on this nixpkgs revision is Linux 6.6.45.
-    kernelPackages = pkgs.linuxPackages_6_6;
-    kernelParams = [ "ipv6.disable=1" "loglevel=7" "systemd.show_status=true" ];
+    # Default linuxPackages on this July 2024 pin is Linux 6.6.36.
+    # NixOS appends loglevel=4 from boot.consoleLogLevel.
+    kernelParams = [ "ipv6.disable=1" ];
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
     #kernelPackages = pkgs.linuxPackages_6_1;
     #kernelParams = [ "iommu=pt" "iommu=soft" ];
@@ -85,6 +82,9 @@
       signal-desktop
     ];
   };
+
+  # Pause automatic GC the same way as the local generation 107 troubleshooting edit.
+  nix.gc.automatic = lib.mkForce false;
 
   # DO NOT CHANGE, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion.
   system.stateVersion = "23.11"; # Did you read the comment?
