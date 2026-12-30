@@ -15,7 +15,8 @@
     ];
 
   boot = {
-    # Default linuxPackages on this July 2024 pin is Linux 6.6.36.
+    # linuxPackages_latest on this July 2024 pin is Linux 6.9.7.
+    kernelPackages = pkgs.linuxPackages_latest;
     # NixOS appends loglevel=4 from boot.consoleLogLevel.
     kernelParams = [ "ipv6.disable=1" ];
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon

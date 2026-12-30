@@ -2,7 +2,7 @@
   description = "Nixos config flake";
 
   inputs = {
-    # Running Ideapad generation 108: NixOS 24.11, Linux 6.6.36, systemd 255.6, glibc 2.39.
+    # Generation 108 package set: NixOS 24.11, systemd 255.6, glibc 2.39.
     nixpkgs.url = "github:nixos/nixpkgs/9f4128e00b0ae8ec65918efeba59db998750ead6";
 
     home-manager = {
