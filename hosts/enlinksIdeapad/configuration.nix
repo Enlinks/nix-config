@@ -5,10 +5,16 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  pkgsBoot = import inputs.nixpkgs-boot {
-    inherit (pkgs.stdenv.hostPlatform) system;
+  # Import the July boot pin for one host platform. Overlays run once per
+  # pkgs splice, including pkgsi686Linux, so the boot packages have to match
+  # that splice. A single x86_64 import made the 32-bit procps build link
+  # against x86_64 libsystemd, which ld skipped as incompatible.
+  bootPkgsFor = system: import inputs.nixpkgs-boot {
+    inherit system;
     config.allowUnfree = true;
   };
+
+  pkgsBoot = bootPkgsFor pkgs.stdenv.hostPlatform.system;
 
   # Userspace nixpkgs c3aa7b89 instantiates systemdMinimal with
   # systemd.override { withLibarchive = false; ... }. The boot-pin systemd
@@ -45,18 +51,23 @@ in
 
   # Keep firmware, early microcode, scripted-initrd tools, util-linux, and Nix
   # on the already-built boot pin so the next rebuild can reuse those store paths.
+  # Use prev.stdenv so each splice, including i686, gets the matching boot-pin
+  # libraries. systemd stays 255.6; only the architecture of the overlay changes.
   nixpkgs.overlays = [
-    (final: prev: {
-      linux-firmware = pkgsBoot.linux-firmware;
-      microcodeAmd = pkgsBoot.microcodeAmd;
-      wireless-regdb = pkgsBoot.wireless-regdb;
-      systemd = systemdBoot;
-      busybox = pkgsBoot.busybox;
-      kmod = pkgsBoot.kmod;
-      util-linux = pkgsBoot.util-linux;
-      util-linuxMinimal = pkgsBoot.util-linuxMinimal;
-      nix = pkgsBoot.nix;
-    })
+    (final: prev:
+      let
+        bootPkgs = bootPkgsFor prev.stdenv.hostPlatform.system;
+      in {
+        linux-firmware = bootPkgs.linux-firmware;
+        microcodeAmd = bootPkgs.microcodeAmd;
+        wireless-regdb = bootPkgs.wireless-regdb;
+        systemd = wrapBootSystemd bootPkgs.systemd;
+        busybox = bootPkgs.busybox;
+        kmod = bootPkgs.kmod;
+        util-linux = bootPkgs.util-linux;
+        util-linuxMinimal = bootPkgs.util-linuxMinimal;
+        nix = bootPkgs.nix;
+      })
   ];
 
   boot = {
