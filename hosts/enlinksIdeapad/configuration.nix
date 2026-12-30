@@ -20,7 +20,8 @@
     # refuses to replace a newer installed loader and exits 1 before writing entries.
     # graceful lets that update succeed and leave the newer loader in place.
     loader.systemd-boot.graceful = true;
-    kernelPackages = pkgs.linuxPackages_6_6;
+    # Linux 6.6.45 from the second nixpkgs pin. The rest of the system stays on nixos-25.11.
+    kernelPackages = (import inputs.nixpkgs-kernel { system = pkgs.stdenv.hostPlatform.system; }).linuxPackages_6_6;
     kernelParams = [ "loglevel=7" "systemd.show_status=true" ];
     # Merge with the hardware scan so radeon is in the initrd with the storage modules.
     initrd.availableKernelModules = [ "radeon" ];
