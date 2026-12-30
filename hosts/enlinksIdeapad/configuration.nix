@@ -20,7 +20,8 @@ in
       inputs.home-manager.nixosModules.default
     ];
 
-  # Keep firmware, early microcode, and scripted-initrd tools on the currently booting set.
+  # Keep firmware, early microcode, scripted-initrd tools, util-linux, and Nix
+  # on the already-built boot pin so the next rebuild can reuse those store paths.
   nixpkgs.overlays = [
     (final: prev: {
       linux-firmware = pkgsBoot.linux-firmware;
@@ -29,6 +30,9 @@ in
       systemd = pkgsBoot.systemd;
       busybox = pkgsBoot.busybox;
       kmod = pkgsBoot.kmod;
+      util-linux = pkgsBoot.util-linux;
+      util-linuxMinimal = pkgsBoot.util-linuxMinimal;
+      nix = pkgsBoot.nix;
     })
   ];
 
@@ -50,6 +54,7 @@ in
   };
 
   systemd.package = pkgsBoot.systemd;
+  nix.package = pkgsBoot.nix;
 
   networking = {
     hostName = "Enlinks-Ideapad"; # Define your hostname.
