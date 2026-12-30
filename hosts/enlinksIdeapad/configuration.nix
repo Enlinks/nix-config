@@ -4,14 +4,6 @@
 
 { config, lib, pkgs, inputs, ... }:
 
-let
-  # Same 24.11 nixpkgs revision as the Linux 6.6.45 pin.
-  # microcodeAmd there is amd-ucode 20240811, the generation 90 blob.
-  pkgsMicrocode = import inputs.nixpkgs-kernel {
-    system = pkgs.stdenv.hostPlatform.system;
-    config.allowUnfree = true;
-  };
-in
 {
   imports =
     [ # Include the results of the hardware scan.
@@ -23,13 +15,11 @@ in
     ];
 
   boot = {
-    # The 25.11 installer takes the first systemd-boot version from bootctl status.
-    # A leftover older fallback binary makes it run bootctl update, which then
-    # refuses to replace a newer installed loader and exits 1 before writing entries.
-    # graceful lets that update succeed and leave the newer loader in place.
+    # The ESP still has a newer systemd-boot. graceful lets bootctl leave that
+    # loader in place and continue writing generation entries.
     loader.systemd-boot.graceful = true;
-    # Linux 6.6.45 from the second nixpkgs pin. The rest of the system stays on nixos-25.11.
-    kernelPackages = (import inputs.nixpkgs-kernel { system = pkgs.stdenv.hostPlatform.system; }).linuxPackages_6_6;
+    # Generation 90 default on this nixpkgs revision is Linux 6.6.45.
+    kernelPackages = pkgs.linuxPackages_6_6;
     kernelParams = [ "ipv6.disable=1" "loglevel=7" "systemd.show_status=true" ];
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
     #kernelPackages = pkgs.linuxPackages_6_1;
@@ -56,8 +46,6 @@ in
   nixpkgs.config.allowUnfree = true;
 
   hardware.enableRedistributableFirmware = true;
-  # Prepend the 2024 AMD microcode image. The 25.11 system packages stay in place.
-  hardware.cpu.amd.microcodePackage = pkgsMicrocode.microcodeAmd;
 
   #services.xserver.videoDrivers = [ "modesetting" ];
 
