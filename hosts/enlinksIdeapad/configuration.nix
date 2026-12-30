@@ -18,6 +18,11 @@
     # Keep the 6.6 LTS series that last booted this machine (Linux 6.6.45).
     # NixOS 25.11 defaults to 6.12; linuxPackages_6_6 is still packaged on this pin.
     kernelPackages = pkgs.linuxPackages_6_6;
+    # The 25.11 installer takes the first systemd-boot version from bootctl status.
+    # A leftover older fallback binary makes it run bootctl update, which then
+    # refuses to replace a newer installed loader and exits 1 before writing entries.
+    # graceful lets that update succeed and leave the newer loader in place.
+    loader.systemd-boot.graceful = true;
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
     #kernelPackages = pkgs.linuxPackages_6_1;
     #kernelParams = [ "iommu=pt" "iommu=soft" ];
