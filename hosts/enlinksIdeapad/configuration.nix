@@ -9,6 +9,29 @@ let
     inherit (pkgs.stdenv.hostPlatform) system;
     config.allowUnfree = true;
   };
+
+  # Userspace nixpkgs c3aa7b89 instantiates systemdMinimal with
+  # systemd.override { withLibarchive = false; ... }. The boot-pin systemd
+  # 255.6 function does not accept withLibarchive. Keep the boot-pin package
+  # and drop override arguments it does not take. The 24.11 systemd module
+  # also reads package.withTpm2Tss, which this 255.6 build enables but does
+  # not export in passthru.
+  systemdBootFunArgs = builtins.functionArgs (
+    import "${inputs.nixpkgs-boot}/pkgs/os-specific/linux/systemd/default.nix"
+  );
+  filterSystemdOverride = override:
+    if builtins.isFunction override then
+      orig: builtins.intersectAttrs systemdBootFunArgs (override orig)
+    else
+      builtins.intersectAttrs systemdBootFunArgs override;
+  wrapBootSystemd = pkg:
+    pkg
+    // {
+      withTpm2Tss = pkg.withTpm2Tss or true;
+      override = override:
+        wrapBootSystemd (pkg.override (filterSystemdOverride override));
+    };
+  systemdBoot = wrapBootSystemd pkgsBoot.systemd;
 in
 {
   imports =
@@ -27,7 +50,7 @@ in
       linux-firmware = pkgsBoot.linux-firmware;
       microcodeAmd = pkgsBoot.microcodeAmd;
       wireless-regdb = pkgsBoot.wireless-regdb;
-      systemd = pkgsBoot.systemd;
+      systemd = systemdBoot;
       busybox = pkgsBoot.busybox;
       kmod = pkgsBoot.kmod;
       util-linux = pkgsBoot.util-linux;
@@ -53,7 +76,7 @@ in
     #kernelParams = [ "radeon.si_support=0" "amdgpu.si_support=1" "radeon.cik_support=0" "amdgpu.cik_support=1" "amdgpu.dc=1" ];
   };
 
-  systemd.package = pkgsBoot.systemd;
+  systemd.package = systemdBoot;
   nix.package = pkgsBoot.nix;
 
   networking = {
