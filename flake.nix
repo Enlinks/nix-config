@@ -2,12 +2,11 @@
   description = "Nixos config flake";
 
   inputs = {
-    # July 2024 lock used by Ideapad generations 106/107: NixOS 24.11, Linux 6.6.36, systemd 255.6, glibc 2.39.
-    # This input stays the NixOS module and boot-stack pin.
-    nixpkgs.url = "github:nixos/nixpkgs/9f4128e00b0ae8ec65918efeba59db998750ead6";
+    # Generation 90 NixOS 24.11 pin. Userspace follows this input.
+    nixpkgs.url = "github:nixos/nixpkgs/c3aa7b8938b17aebd2deecf7be0636000d62a2b9";
 
-    # Userspace packages such as Firefox. Kept separate so kernel, initrd, systemd, and firmware stay on nixpkgs.
-    nixpkgs-userspace.url = "github:nixos/nixpkgs/02a9f7a576edafdffba565cbfd9fabf5996e88f6";
+    # Currently booting Ideapad stack: Linux 6.6.36, systemd 255.6, linux-firmware 20240610.
+    nixpkgs-boot.url = "github:nixos/nixpkgs/9f4128e00b0ae8ec65918efeba59db998750ead6";
 
     home-manager = {
       url = "github:nix-community/home-manager/6b7ce96f34b324e4e104abc30d06955d216bac71";

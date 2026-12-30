@@ -5,7 +5,7 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  pkgsUserspace = import inputs.nixpkgs-userspace {
+  pkgsBoot = import inputs.nixpkgs-boot {
     inherit (pkgs.stdenv.hostPlatform) system;
     config.allowUnfree = true;
   };
@@ -20,8 +20,23 @@ in
       inputs.home-manager.nixosModules.default
     ];
 
+  # Keep firmware, early microcode, and scripted-initrd tools on the currently booting set.
+  nixpkgs.overlays = [
+    (final: prev: {
+      linux-firmware = pkgsBoot.linux-firmware;
+      microcodeAmd = pkgsBoot.microcodeAmd;
+      wireless-regdb = pkgsBoot.wireless-regdb;
+      systemd = pkgsBoot.systemd;
+      busybox = pkgsBoot.busybox;
+      kmod = pkgsBoot.kmod;
+    })
+  ];
+
   boot = {
-    # Default linuxPackages on this July 2024 pin is Linux 6.6.36.
+    # Default linuxPackages on the boot pin is Linux 6.6.36.
+    kernelPackages = pkgsBoot.linuxPackages;
+    # Keep the scripted initrd used by the currently booting generation.
+    initrd.systemd.enable = false;
     # NixOS appends loglevel=4 from boot.consoleLogLevel.
     kernelParams = [ "ipv6.disable=1" ];
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
@@ -33,6 +48,8 @@ in
     # for Sea Islands (CIK i.e. GCN 2) cards "amdgpu.modeset=1" "amdgpu.dpm=1"
     #kernelParams = [ "radeon.si_support=0" "amdgpu.si_support=1" "radeon.cik_support=0" "amdgpu.cik_support=1" "amdgpu.dc=1" ];
   };
+
+  systemd.package = pkgsBoot.systemd;
 
   networking = {
     hostName = "Enlinks-Ideapad"; # Define your hostname.
@@ -55,7 +72,7 @@ in
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment = {
-    systemPackages = with pkgsUserspace; [
+    systemPackages = with pkgs; [
       vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
       neovim
 
@@ -78,11 +95,11 @@ in
       kdePackages.kate # Terminal
       
       # Apps
-      (pkgsUserspace.firefox.overrideAttrs (old: {
+      (pkgs.firefox.overrideAttrs (old: {
         buildCommand =
           old.buildCommand
           + ''
-            substituteInPlace $out/bin/firefox --replace-fail "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
+            substituteInPlace $out/bin/firefox --replace "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
           '';
       }))
       signal-desktop
