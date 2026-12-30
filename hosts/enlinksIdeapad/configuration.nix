@@ -21,7 +21,7 @@
     # graceful lets that update succeed and leave the newer loader in place.
     loader.systemd-boot.graceful = true;
     initrd.kernelModules = [ "radeon" ];
-    kernelParams = [ "radeon.modeset=1" ];
+    kernelParams = [ "nomodeset" ];
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
     #kernelPackages = pkgs.linuxPackages_6_1;
     #kernelParams = [ "iommu=pt" "iommu=soft" ];
