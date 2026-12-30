@@ -47,6 +47,37 @@ let
         wrapBootSystemd (pkg.override (filterSystemdOverride override));
     };
   systemdBoot = wrapBootSystemd pkgsBoot.systemd;
+
+  # extra-utils copies the dynamic loader from pkgs.stdenv.cc.libc, which
+  # follows userspace glibc 2.40. Keep that module, but copy the generation
+  # 108 loader so it matches the boot-pin libc. Overlaying glibc would not
+  # change stdenv, and pinning stdenv would rebuild userspace.
+  # Import the boot pin here without pkgs, because this path is used in imports.
+  pkgsBootInitrd = bootPkgsFor "x86_64-linux";
+  stage1Source = builtins.readFile "${inputs.nixpkgs}/nixos/modules/system/boot/stage-1.nix";
+  stage1BootGlibc = builtins.replaceStrings
+    [
+      ''
+          pkgs,
+          ...
+        }:
+      ''
+      "src = ./stage-1-init.sh;"
+      "./secret-dropbear-key;"
+      "cp -pv \${pkgs.stdenv.cc.libc.out}/lib/ld*.so.? $out/lib"
+    ]
+    [
+      ''
+          pkgs,
+          bootGlibc,
+          ...
+        }:
+      ''
+      "src = ${inputs.nixpkgs}/nixos/modules/system/boot/stage-1-init.sh;"
+      ''"./secret-dropbear-key";''
+      "cp -pv \${bootGlibc}/lib/ld*.so.? $out/lib"
+    ]
+    stage1Source;
 in
 {
   imports =
@@ -56,12 +87,21 @@ in
       #../../modules/nixos/hyperland.nix
       ../../modules/nixos/plasmax11.nix
       inputs.home-manager.nixosModules.default
+      "${pkgsBootInitrd.writeText "stage-1-boot-glibc.nix" stage1BootGlibc}"
     ];
+
+  disabledModules = [ "system/boot/stage-1.nix" ];
+
+  # Pass the boot-pin glibc through module arguments so extra-utils keeps a
+  # store reference to glibc 2.39 instead of a context-free path string.
+  _module.args.bootGlibc = pkgsBootInitrd.glibc;
 
   # Keep firmware, early microcode, scripted-initrd tools, util-linux, and Nix
   # on the already-built boot pin so the next rebuild can reuse those store paths.
   # Use prev.stdenv so each splice, including i686, gets the matching boot-pin
   # libraries. systemd stays 255.6; only the architecture of the overlay changes.
+  # extra-utils also copies lvm2 and e2fsprogs, so those stay on the boot pin
+  # with the glibc 2.39 loader and libc.
   nixpkgs.overlays = [
     (final: prev:
       let
@@ -75,8 +115,22 @@ in
         kmod = bootPkgs.kmod;
         util-linux = bootPkgs.util-linux;
         util-linuxMinimal = bootPkgs.util-linuxMinimal;
+        lvm2 = bootPkgs.lvm2;
+        e2fsprogs = bootPkgs.e2fsprogs;
         nix = bootPkgs.nix;
       })
+  ];
+
+  assertions = [
+    {
+      assertion =
+        stage1BootGlibc != stage1Source
+        && lib.hasInfix "bootGlibc," stage1BootGlibc
+        && lib.hasInfix "nixos/modules/system/boot/stage-1-init.sh;" stage1BootGlibc
+        && !(lib.hasInfix "src = ./stage-1-init.sh;" stage1BootGlibc)
+        && lib.hasInfix "cp -pv \${bootGlibc}/lib/ld*.so.? $out/lib" stage1BootGlibc;
+      message = "Could not point the scripted initrd loader copy at the boot-pin glibc.";
+    }
   ];
 
   boot = {
