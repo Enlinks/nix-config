@@ -15,7 +15,7 @@
     ];
 
   boot = {
-    # linuxPackages_latest on this July 2024 pin is Linux 6.9.7.
+    # linuxPackages_latest on this latest NixOS 24.11 pin is Linux 6.15.3.
     kernelPackages = pkgs.linuxPackages_latest;
     # NixOS appends loglevel=4 from boot.consoleLogLevel.
     kernelParams = [ "ipv6.disable=1" ];
