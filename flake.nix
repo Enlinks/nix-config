@@ -7,7 +7,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/ac62194c3917d5f474c1a844b6fd6da2db95077d";
 
     home-manager = {
-      url = "github:nix-community/home-manager/6b7ce96f34b324e4e104abc30d06955d216bac71";
+      url = "github:nix-community/home-manager/release-25.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
