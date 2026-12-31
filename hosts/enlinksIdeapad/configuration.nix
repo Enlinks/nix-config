@@ -21,14 +21,22 @@
     loader = {
       # Shared boot.nix still enables systemd-boot. Override it only on this laptop.
       systemd-boot.enable = lib.mkForce false;
-      grub = {
+      # Stop managing GRUB here so Limine can install. Leave the existing
+      # GRUB files and NixOS-boot firmware entry in place until a later
+      # boot proves Limine works. Do not delete GRUB in this change.
+      grub.enable = false;
+      limine = {
         enable = true;
         efiSupport = true;
-        # EFI install uses the existing /boot ESP from hardware-configuration.nix.
-        device = "nodev";
-        # The 500M ESP cannot hold GRUB copies of every generation.
-        # Four entries keep the working GRUB generation after the next rebuilds.
-        configurationLimit = 4;
+        # The 500M ESP cannot hold copies of every generation.
+        # Four entries keep a generation menu after the next rebuilds.
+        maxGenerations = 4;
+        extraEntries = ''
+          /GRUB
+            comment: Existing GRUB install, kept until Limine is proven
+            protocol: efi
+            path: boot():/EFI/NixOS-boot/grubx64.efi
+        '';
       };
     };
     # Aged Ideapad TPM hardware stalls boot. Keep both systemd TPM2 waits off.
