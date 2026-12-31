@@ -3,17 +3,6 @@
 let
   cursorCli = pkgs.callPackage ../../pkgs/cursor-cli/package.nix { };
 
-  # Start the patched CLI directly. The worker name defaults to the
-  # hostname, so this unit stays the same on every host.
-  cursorAgentWorker = pkgs.writeShellScript "cursor-agent-worker" ''
-    set -eu
-    worker_dir="${config.home.homeDirectory}/code/nixos"
-    if [ ! -d "$worker_dir" ]; then
-      worker_dir="${config.home.homeDirectory}"
-    fi
-    cd "$worker_dir"
-    exec ${cursorCli}/bin/cursor-agent worker start --worker-dir "$worker_dir"
-  '';
 in
 {
   # Home Manager instantiates its own package set, so the host
@@ -37,8 +26,7 @@ in
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = [
-    # Grok Build agent CLI. autoPatchelf lets it run on NixOS without
-    # an impure nix-shell or steam-run.
+    # Grok Build agent CLI, patched for the Nix loader.
     cursorCli
 
     # # Adds the 'hello' command to your environment. It prints a friendly
@@ -102,16 +90,17 @@ in
     };
     Service = {
       Type = "simple";
-      ExecStart = "${cursorAgentWorker}";
+      # Store path only. Worker name defaults to the hostname.
+      # Worker directory is the declared home directory.
+      ExecStart = "${cursorCli}/bin/cursor-agent worker start --worker-dir ${config.home.homeDirectory}";
       Restart = "on-failure";
       RestartSec = 15;
+      WorkingDirectory = config.home.homeDirectory;
       Environment = [
-        "PATH=${config.home.homeDirectory}/.nix-profile/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin"
+        "PATH=/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin"
       ];
-      # The old steam-run launch left FHS library paths in the user session.
       UnsetEnvironment = [
         "LD_LIBRARY_PATH"
-        "STEAM_LD_LIBRARY_PATH"
       ];
     };
     Install = {
