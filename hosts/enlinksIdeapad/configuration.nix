@@ -9,6 +9,7 @@
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ../../modules/nixos/default.nix
+      ../../modules/nixos/grok-user.nix
       #../../modules/nixos/hyperland.nix
       ../../modules/nixos/plasmax11.nix
       inputs.home-manager.nixosModules.default
