@@ -20,14 +20,20 @@
     {
       nixosConfigurations = {
         enlinksIdeapad = nixpkgs.lib.nixosSystem {
-          specialArgs = {inherit inputs;};
+          specialArgs = {
+            inherit inputs;
+            nixosConfigurationName = "enlinksIdeapad";
+          };
           modules = [
             ./hosts/enlinksIdeapad/configuration.nix
             inputs.home-manager.nixosModules.default
           ];
         };
         enlinksThinkpad = nixpkgs.lib.nixosSystem {
-          specialArgs = {inherit inputs;};
+          specialArgs = {
+            inherit inputs;
+            nixosConfigurationName = "enlinksThinkpad";
+          };
           modules = [
             ./hosts/enlinksThinkpad/configuration.nix
             inputs.home-manager.nixosModules.default
