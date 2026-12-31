@@ -88,9 +88,6 @@
     }))
   ];
 
-  # Pause automatic GC the same way as the local generation 107 troubleshooting edit.
-  nix.gc.automatic = lib.mkForce false;
-
   # DO NOT CHANGE, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion.
   system.stateVersion = "23.11"; # Did you read the comment?
   # system.copySystemConfiguration = true; # Copy the NixOS configuration file (/run/current-system/configuration.nix) NOT SUPPORTED WITH FLAKES!
