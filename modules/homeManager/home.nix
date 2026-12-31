@@ -1,6 +1,10 @@
 { config, pkgs, ... }:
 
 {
+  # Home Manager instantiates its own package set, so the host
+  # allowUnfree setting does not apply to home.packages.
+  nixpkgs.config.allowUnfree = true;
+
   # Home Manager needs a bit of information about you and the paths it should
   # manage.
   home.username = "enlinks";
@@ -18,6 +22,10 @@
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = [
+    # Grok Build agent CLI. autoPatchelf lets it run on NixOS without
+    # an impure nix-shell or steam-run.
+    (pkgs.callPackage ../../pkgs/cursor-cli/package.nix { })
+
     # # Adds the 'hello' command to your environment. It prints a friendly
     # # "Hello, world!" when run.
     # pkgs.hello
