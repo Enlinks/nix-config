@@ -24,6 +24,10 @@ stdenv.mkDerivation {
 
   nativeBuildInputs = [
     autoPatchelfHook
+  ];
+
+  # autoPatchelf resolves libstdc++ and libgcc from the C++ runtime.
+  buildInputs = [
     stdenv.cc.cc.lib
   ];
 
