@@ -1,3 +1,5 @@
+{ config, lib, pkgs, ... }:
+
 {
   # OOM configuration
   systemd = {
@@ -14,4 +16,15 @@
       OOMScoreAdjust = 1000;
     };
   };
+
+  # Re-lock the password on every activation. users.mutableUsers is true,
+  # so a later passwd change would otherwise survive a rebuild.
+  # Hosts that leave grokUser disabled skip this script.
+  system.activationScripts.lockGrokPassword = lib.mkIf config.grokUser.enable (
+    lib.stringAfter [ "users" ] ''
+      if ${pkgs.shadow}/bin/id -u grok >/dev/null 2>&1; then
+        ${pkgs.shadow}/bin/usermod -p '!' grok
+      fi
+    ''
+  );
 }
