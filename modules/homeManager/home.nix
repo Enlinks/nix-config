@@ -3,6 +3,17 @@
 let
   cursorCli = pkgs.callPackage ../../pkgs/cursor-cli/package.nix { };
 
+  # Launch the packaged CLI from the Nix store. Choose the worker
+  # directory at runtime so this unit stays the same on every host.
+  cursorAgentWorker = pkgs.writeShellScript "cursor-agent-worker" ''
+    set -eu
+    worker_dir="${config.home.homeDirectory}/code/nixos"
+    if [ ! -d "$worker_dir" ]; then
+      worker_dir="${config.home.homeDirectory}"
+    fi
+    cd "$worker_dir"
+    exec ${cursorCli}/bin/cursor-agent worker start --worker-dir "$worker_dir"
+  '';
 in
 {
   # Home Manager instantiates its own package set, so the host
@@ -91,8 +102,7 @@ in
     Service = {
       Type = "simple";
       # Store path only. Worker name defaults to the hostname.
-      # Worker directory is the declared home directory.
-      ExecStart = "${cursorCli}/bin/cursor-agent worker start --worker-dir ${config.home.homeDirectory}";
+      ExecStart = "${cursorAgentWorker}";
       Restart = "on-failure";
       RestartSec = 15;
       WorkingDirectory = config.home.homeDirectory;
