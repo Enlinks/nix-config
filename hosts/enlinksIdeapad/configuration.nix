@@ -45,6 +45,26 @@
 
   hardware.enableRedistributableFirmware = true;
 
+  # Auto-login through SDDM, which plasmax11.nix already enables.
+  # defaultSession is already set to plasmax11.
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = "enlinks";
+  };
+
+  # Passwordless sudo for nixos-rebuild only. Other sudo still asks for a password.
+  security.sudo.extraRules = [
+    {
+      users = [ "enlinks" ];
+      commands = [
+        {
+          command = "/run/current-system/sw/bin/nixos-rebuild";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
+
   #services.xserver.videoDrivers = [ "modesetting" ];
 
   # List packages installed in system profile. To search, run:
