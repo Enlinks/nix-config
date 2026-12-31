@@ -1,6 +1,10 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, osConfig ? { }, ... }:
 
 let
+  # Ideapad defines grok and runs the worker as a system service.
+  # Other hosts keep this Home Manager user unit.
+  grokWorkerHost = ((osConfig.users or { }).users or { }) ? grok;
+
   # Launch the system cursor-agent. Choose the worker directory at
   # runtime so this unit stays the same on every host.
   cursorAgentWorker = pkgs.writeShellScript "cursor-agent-worker" ''
@@ -81,7 +85,24 @@ in
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
+}
+// lib.optionalAttrs grokWorkerHost {
+  # Do not start the old user worker as enlinks. A leftover enable
+  # symlink cannot start this unit because the condition path is absent.
+  systemd.user.services.cursor-agent-worker = {
+    Unit = {
+      Description = "Disabled; the system worker runs as grok";
+      ConditionPathExists = "/run/cursor-agent-worker-user-unit-disabled";
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.coreutils}/bin/true";
+    };
+  };
 
+  xdg.configFile."systemd/user/cursor-agent-worker.service".force = true;
+}
+// lib.optionalAttrs (!grokWorkerHost) {
   # Replace the current user worker unit on the next Home Manager
   # activation. That activation happens with a later rebuild, not here.
   # The CLI itself is installed by the shared NixOS module.
