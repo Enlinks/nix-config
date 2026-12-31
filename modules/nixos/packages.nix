@@ -46,6 +46,29 @@ in
         gh
         cursor-cli
         code-cursor
+        # Network troubleshooting. nmap is already in the list above.
+        iproute2
+        traceroute
+        mtr
+        tcpdump
+        dnsutils
+        whois
+        ethtool
+        iperf3
+        socat
+        netcat
+        conntrack-tools
+        nftables
+        # Wireless scanning.
+        iw
+        wirelesstools
+        wavemon
+        aircrack-ng
+        # Diagrams.
+        drawio
+        graphviz
+        # EFI boot entries.
+        efibootmgr
       ]);
   };
 }
