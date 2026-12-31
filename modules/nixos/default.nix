@@ -3,6 +3,7 @@
     [
       ./boot.nix
       ./cursor-cli.nix
+      ./gh.nix
       ./grok-build-desktop.nix
       ./homeManager.nix
       ./security.nix
