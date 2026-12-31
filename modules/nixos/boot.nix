@@ -1,3 +1,5 @@
+{ lib, ... }:
+
 {
   # Use the systemd-boot EFI boot loader.
   boot = {
@@ -5,11 +7,12 @@
       systemd-boot.enable = true;
       efi.canTouchEfiVariables = true;
     };
-    # Skip the initrd wait for /dev/tpmrm0 when firmware reports a TPM the kernel cannot use.
-    initrd.systemd.tpm2.enable = false;
+    # Enable systemd initrd TPM2 support. A host can disable this when
+    # firmware reports a TPM the machine cannot use.
+    initrd.systemd.tpm2.enable = lib.mkDefault true;
   };
 
-  # systemd waits up to 90 seconds for /dev/tpmrm0 when firmware reports a TPM.
-  # A failing TPM self-test leaves that device missing and stalls boot.
-  systemd.tpm2.enable = false;
+  # Enable systemd TPM2 support. A host can disable this when firmware
+  # reports a TPM the machine cannot use.
+  systemd.tpm2.enable = lib.mkDefault true;
 }

@@ -2,7 +2,7 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, lib, pkgs, inputs, ... }:
+{ pkgs, inputs, ... }:
 
 {
   imports =
@@ -14,16 +14,7 @@
       inputs.home-manager.nixosModules.default
     ];
 
-  networking = {
-    hostName = "Enlinks-Thinkpad"; # Define your hostname.
-    #enableIPv6 = false; # Not sure if needed https://github.com/NixOS/nixpkgs/issues/87802
-    networkmanager.enable = true;  # Easiest to use and most distros use this by default.
-    firewall = {
-      enable = true; # enable and open ports in the firewall.
-      #allowedTCPPorts = [ ... ];
-      #allowedUDPPorts = [ ... ];
-    };
-  };
+  networking.hostName = "Enlinks-Thinkpad"; # Define your hostname.
 
   hardware.graphics = {
     enable = true;
@@ -32,39 +23,9 @@
     ];
   };
 
-  # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
-
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
-  environment = {
-    systemPackages = with pkgs; [
-      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-      neovim
-
-      # Tools
-      aha
-      clinfo
-      git
-      mesa-demos
-      htop
-      iotop
-      fastfetch
-      nmap
-      pciutils
-      unzip
-      vulkan-tools
-      wget
-      zip
-      dmidecode
-
-      kdePackages.kate # Terminal
-      
-      # Apps
-      firefox
-      signal-desktop
-    ];
-  };
+  environment.systemPackages = [
+    pkgs.signal-desktop
+  ];
 
   # DO NOT CHANGE, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion.
   system.stateVersion = "23.11"; # Did you read the comment?
