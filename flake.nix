@@ -2,9 +2,9 @@
   description = "Nixos config flake";
 
   inputs = {
-    # Latest NixOS 24.11. Kernel, systemd, firmware, microcode, and userspace
+    # Latest NixOS 25.05. Kernel, systemd, firmware, microcode, and userspace
     # all come from this one revision.
-    nixpkgs.url = "github:nixos/nixpkgs/50ab793786d9de88ee30ec4e4c24fb4236fc2674";
+    nixpkgs.url = "github:nixos/nixpkgs/ac62194c3917d5f474c1a844b6fd6da2db95077d";
 
     home-manager = {
       url = "github:nix-community/home-manager/6b7ce96f34b324e4e104abc30d06955d216bac71";
