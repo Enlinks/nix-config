@@ -1,10 +1,8 @@
 { config, pkgs, ... }:
 
 let
-  cursorCli = pkgs.callPackage ../../pkgs/cursor-cli/package.nix { };
-
-  # Launch the packaged CLI from the Nix store. Choose the worker
-  # directory at runtime so this unit stays the same on every host.
+  # Launch the system cursor-agent. Choose the worker directory at
+  # runtime so this unit stays the same on every host.
   cursorAgentWorker = pkgs.writeShellScript "cursor-agent-worker" ''
     set -eu
     worker_dir="${config.home.homeDirectory}/code/nixos"
@@ -12,14 +10,10 @@ let
       worker_dir="${config.home.homeDirectory}"
     fi
     cd "$worker_dir"
-    exec ${cursorCli}/bin/cursor-agent worker start --worker-dir "$worker_dir"
+    exec /run/current-system/sw/bin/cursor-agent worker start --worker-dir "$worker_dir"
   '';
 in
 {
-  # Home Manager instantiates its own package set, so the host
-  # allowUnfree setting does not apply to home.packages.
-  nixpkgs.config.allowUnfree = true;
-
   # Home Manager needs a bit of information about you and the paths it should
   # manage.
   home.username = "enlinks";
@@ -37,9 +31,6 @@ in
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = [
-    # Grok Build agent CLI, patched for the Nix loader.
-    cursorCli
-
     # # Adds the 'hello' command to your environment. It prints a friendly
     # # "Hello, world!" when run.
     # pkgs.hello
@@ -93,6 +84,7 @@ in
 
   # Replace the current user worker unit on the next Home Manager
   # activation. That activation happens with a later rebuild, not here.
+  # The CLI itself is installed by the shared NixOS module.
   systemd.user.services.cursor-agent-worker = {
     Unit = {
       Description = "Grok Build agent worker";
@@ -101,7 +93,7 @@ in
     };
     Service = {
       Type = "simple";
-      # Store path only. Worker name defaults to the hostname.
+      # System cursor-agent only. Worker name defaults to the hostname.
       ExecStart = "${cursorAgentWorker}";
       Restart = "on-failure";
       RestartSec = 15;

@@ -2,6 +2,7 @@
   imports =
     [
       ./boot.nix
+      ./cursor-cli.nix
       ./homeManager.nix
       ./security.nix
       ./services.nix
