@@ -15,10 +15,22 @@
     ];
 
   boot = {
-    # linuxPackages_latest on this latest NixOS 24.11 pin is Linux 6.15.3.
-    kernelPackages = pkgs.linuxPackages_latest;
     # NixOS appends loglevel=4 from boot.consoleLogLevel.
+    # Current NixOS adds lsm=landlock,yama,bpf by default.
     kernelParams = [ "ipv6.disable=1" ];
+    loader = {
+      # Shared boot.nix still enables systemd-boot. Override it only on this laptop.
+      systemd-boot.enable = lib.mkForce false;
+      grub = {
+        enable = true;
+        efiSupport = true;
+        # EFI install uses the existing /boot ESP from hardware-configuration.nix.
+        device = "nodev";
+        # The 500M ESP cannot hold GRUB copies of every generation.
+        # Four entries keep the working GRUB generation after the next rebuilds.
+        configurationLimit = 4;
+      };
+    };
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
     #kernelPackages = pkgs.linuxPackages_6_1;
     #kernelParams = [ "iommu=pt" "iommu=soft" ];
@@ -28,6 +40,10 @@
     # for Sea Islands (CIK i.e. GCN 2) cards "amdgpu.modeset=1" "amdgpu.dpm=1"
     #kernelParams = [ "radeon.si_support=0" "amdgpu.si_support=1" "radeon.cik_support=0" "amdgpu.cik_support=1" "amdgpu.dc=1" ];
   };
+
+  # Shared default.nix sets America/New_york. Keep that module unchanged and
+  # use Central on this laptop only.
+  time.timeZone = lib.mkForce "America/Chicago";
 
   networking = {
     hostName = "Enlinks-Ideapad"; # Define your hostname.
@@ -46,7 +62,7 @@
   hardware.enableRedistributableFirmware = true;
 
   # Auto-login through SDDM, which plasmax11.nix already enables.
-  # defaultSession is already set to plasmax11.
+  # defaultSession is already set to plasma.
   services.displayManager.autoLogin = {
     enable = true;
     user = "enlinks";
@@ -100,7 +116,6 @@
             substituteInPlace $out/bin/firefox --replace "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
           '';
       }))
-      signal-desktop
     ];
   };
 
