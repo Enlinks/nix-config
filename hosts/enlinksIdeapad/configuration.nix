@@ -9,7 +9,6 @@
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ../../modules/nixos/default.nix
-      ../../modules/nixos/grok-user.nix
       #../../modules/nixos/hyperland.nix
       ../../modules/nixos/plasmax11.nix
       inputs.home-manager.nixosModules.default
@@ -51,6 +50,9 @@
   time.timeZone = lib.mkForce "America/Chicago";
 
   networking.hostName = "Enlinks-Ideapad"; # Define your hostname.
+
+  # Locked agent account and system worker. Other hosts leave this off.
+  grokUser.enable = true;
 
   hardware.enableRedistributableFirmware = true;
 
