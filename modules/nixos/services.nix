@@ -1,4 +1,9 @@
 {
+  networking = {
+    networkmanager.enable = true;
+    firewall.enable = true;
+  };
+
   services = {
     fstrim.enable = true; # TRIM support for SSD
     fwupd.enable = true; # fwupd daemon for firmware updates

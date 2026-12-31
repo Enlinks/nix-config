@@ -2,7 +2,7 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, lib, pkgs, inputs, ... }:
+{ lib, pkgs, inputs, ... }:
 
 {
   imports =
@@ -31,6 +31,8 @@
         configurationLimit = 4;
       };
     };
+    # Aged Ideapad TPM hardware stalls boot. Keep both systemd TPM2 waits off.
+    initrd.systemd.tpm2.enable = false;
     #initrd.kernelModules = [ "amdgpu" ];   Testing things to try and enable amdgpu driver instead of radeon
     #kernelPackages = pkgs.linuxPackages_6_1;
     #kernelParams = [ "iommu=pt" "iommu=soft" ];
@@ -41,23 +43,13 @@
     #kernelParams = [ "radeon.si_support=0" "amdgpu.si_support=1" "radeon.cik_support=0" "amdgpu.cik_support=1" "amdgpu.dc=1" ];
   };
 
+  systemd.tpm2.enable = false;
+
   # Shared default.nix sets America/New_york. Keep that module unchanged and
   # use Central on this laptop only.
   time.timeZone = lib.mkForce "America/Chicago";
 
-  networking = {
-    hostName = "Enlinks-Ideapad"; # Define your hostname.
-    #enableIPv6 = false; # Not sure if needed https://github.com/NixOS/nixpkgs/issues/87802
-    networkmanager.enable = true;  # Easiest to use and most distros use this by default.
-    firewall = {
-      enable = true; # enable and open ports in the firewall.
-      #allowedTCPPorts = [ ... ];
-      #allowedUDPPorts = [ ... ];
-    };
-  };
-
-  # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
+  networking.hostName = "Enlinks-Ideapad"; # Define your hostname.
 
   hardware.enableRedistributableFirmware = true;
 
@@ -83,41 +75,18 @@
 
   #services.xserver.videoDrivers = [ "modesetting" ];
 
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
-  environment = {
-    systemPackages = with pkgs; [
-      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-      neovim
-
-      # Tools
-      aha
-      clinfo
-      git
-      mesa-demos
-      htop
-      iotop
-      fastfetch
-      nmap
-      pciutils
-      unzip
-      vulkan-tools
-      wget
-      zip
-      dmidecode
-
-      kdePackages.kate # Terminal
-      
-      # Apps
-      (pkgs.firefox.overrideAttrs (old: {
-        buildCommand =
-          old.buildCommand
-          + ''
-            substituteInPlace $out/bin/firefox --replace "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
-          '';
-      }))
-    ];
-  };
+  # This laptop still needs Firefox on X11. Skip the shared Firefox package
+  # and install the Wayland-disabled wrapper instead.
+  sharedPackages.exclude = [ pkgs.firefox ];
+  environment.systemPackages = [
+    (pkgs.firefox.overrideAttrs (old: {
+      buildCommand =
+        old.buildCommand
+        + ''
+          substituteInPlace $out/bin/firefox --replace "exec -a" "MOZ_ENABLE_WAYLAND=0 exec -a"
+        '';
+    }))
+  ];
 
   # Pause automatic GC the same way as the local generation 107 troubleshooting edit.
   nix.gc.automatic = lib.mkForce false;

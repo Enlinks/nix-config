@@ -2,9 +2,7 @@
   imports =
     [
       ./boot.nix
-      ./cursor-cli.nix
-      ./gh.nix
-      ./grok-build-desktop.nix
+      ./packages.nix
       ./homeManager.nix
       ./security.nix
       ./services.nix
