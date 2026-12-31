@@ -5,7 +5,7 @@
       enable = true;
     };
     desktopManager.plasma6.enable = true;
-    displayManager.defaultSession = "plasmax11";
+    displayManager.defaultSession = "plasma";
   };
 
   # Exclude default applications
