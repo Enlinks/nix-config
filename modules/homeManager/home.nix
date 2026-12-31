@@ -1,5 +1,18 @@
 { config, pkgs, ... }:
 
+let
+  # Launch the system cursor-agent. Choose the worker directory at
+  # runtime so this unit stays the same on every host.
+  cursorAgentWorker = pkgs.writeShellScript "cursor-agent-worker" ''
+    set -eu
+    worker_dir="${config.home.homeDirectory}/code/nixos"
+    if [ ! -d "$worker_dir" ]; then
+      worker_dir="${config.home.homeDirectory}"
+    fi
+    cd "$worker_dir"
+    exec /run/current-system/sw/bin/cursor-agent worker start --worker-dir "$worker_dir"
+  '';
+in
 {
   # Home Manager needs a bit of information about you and the paths it should
   # manage.
@@ -68,4 +81,35 @@
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
+
+  # Replace the current user worker unit on the next Home Manager
+  # activation. That activation happens with a later rebuild, not here.
+  # The CLI itself is installed by the shared NixOS module.
+  systemd.user.services.cursor-agent-worker = {
+    Unit = {
+      Description = "Grok Build agent worker";
+      After = [ "network-online.target" ];
+      Wants = [ "network-online.target" ];
+    };
+    Service = {
+      Type = "simple";
+      # System cursor-agent only. Worker name defaults to the hostname.
+      ExecStart = "${cursorAgentWorker}";
+      Restart = "on-failure";
+      RestartSec = 15;
+      WorkingDirectory = config.home.homeDirectory;
+      Environment = [
+        "PATH=/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin"
+      ];
+      UnsetEnvironment = [
+        "LD_LIBRARY_PATH"
+      ];
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
+  };
+
+  xdg.configFile."systemd/user/cursor-agent-worker.service".force = true;
+  xdg.configFile."systemd/user/default.target.wants/cursor-agent-worker.service".force = true;
 }
