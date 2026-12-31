@@ -63,19 +63,6 @@
     user = "enlinks";
   };
 
-  # Passwordless sudo for nixos-rebuild only. Other sudo still asks for a password.
-  security.sudo.extraRules = [
-    {
-      users = [ "enlinks" ];
-      commands = [
-        {
-          command = "/run/current-system/sw/bin/nixos-rebuild";
-          options = [ "NOPASSWD" ];
-        }
-      ];
-    }
-  ];
-
   #services.xserver.videoDrivers = [ "modesetting" ];
 
   # This laptop still needs Firefox on X11. Skip the shared Firefox package
