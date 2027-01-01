@@ -55,6 +55,7 @@ in
         whois
         ethtool
         iperf3
+        speedtest-cli
         socat
         netcat
         conntrack-tools
