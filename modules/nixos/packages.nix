@@ -59,6 +59,12 @@ in
         netcat
         conntrack-tools
         nftables
+        # Home-network discovery.
+        arp-scan
+        avahi
+        fping
+        samba
+        net-tools
         # Wireless scanning.
         iw
         wirelesstools
