@@ -60,6 +60,13 @@ in
         netcat
         conntrack-tools
         nftables
+        # Packet capture, SNMP, LLDP, and extra path tools.
+        wireshark
+        tshark
+        hping
+        net-snmp
+        lldpd
+        iftop
         # Home-network discovery.
         arp-scan
         avahi
